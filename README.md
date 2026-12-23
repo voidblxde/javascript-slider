@@ -1,4 +1,4 @@
-# Completed projects
+# Слайдер на JavaScript
 
 Слайдер трёх проектов ремонта по [макету Figma](https://www.figma.com/design/D4rkmpfIjEC3GwYBPgE1vd/Slider?node-id=0-1). HTML, CSS и чистый JavaScript, без библиотек и сборки.
 
