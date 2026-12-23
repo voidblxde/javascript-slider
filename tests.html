@@ -1,0 +1,53 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Slider tests</title>
+<output>Running</output>
+<iframe src="index.html" width="1440" height="810" title="Demo"></iframe>
+<script>
+const frame = document.querySelector('iframe');
+const result = document.querySelector('output');
+frame.onload = async () => {
+  try {
+    const doc = frame.contentDocument;
+    const find = selector => doc.querySelector(selector);
+    const links = doc.querySelectorAll('nav a');
+    const dots = doc.querySelectorAll('.slider__dot');
+    function check(ok, message) {
+      if (!ok) throw new Error(message);
+    }
+    function verify(i) {
+      check(find('img').src.endsWith(`project${i + 1}.jpg`), 'Photo');
+      check(find('dl').textContent.includes(['81 m²', '105 m²', '93 m²'][i]), 'Area');
+      for (const group of [links, dots]) {
+        group.forEach((item, n) => check(item.matches('.is-active[aria-current="true"]') === (n === i), 'Selection'));
+      }
+    }
+    check(links.length === 3 && dots.length === 3, 'Expected three links and three dots');
+    verify(0);
+    find('[aria-label="Previous project"]').click();
+    verify(2);
+    for (const i of [0, 1, 2, 0]) {
+      find('[aria-label="Next project"]').click();
+      verify(i);
+    }
+    for (const group of [dots, links]) {
+      for (const i of [2, 0, 1, 1]) {
+        group[i].click();
+        verify(i);
+        await find('img').decode();
+      }
+    }
+    await doc.fonts.ready;
+    for (const width of [1440, 1024, 768, 375, 320]) {
+      frame.width = width;
+      check(doc.documentElement.scrollWidth <= width, `Overflow: ${width}`);
+    }
+    frame.width = 1440;
+    links[0].click();
+    verify(0);
+    result.textContent = 'PASS: arrows, dots, links, photos, details, layout';
+  } catch (error) {
+    result.textContent = `FAIL: ${error.message}`;
+  }
+};
+</script>
